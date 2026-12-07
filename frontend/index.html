@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瑞吉外卖 · 注册登录教学</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none">
+        <path d="M6 20h28c0 8.3-6.3 14-14 14S6 28.3 6 20Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M4 20h32" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M14 13c0-3 2-4 2-6M20 12c0-3 2-5 2-7M26 13c0-3 2-4 2-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <h1>瑞吉外卖</h1>
+      <p>注册登录教学 · 可操作演示台</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="endpoint">localhost:8090</span>
+    <button class="btn btn-ghost btn-sm" id="btnCheck">重新检测</button>
+    <div class="status-pill waiting" id="statusPill"><span class="dot"></span><span id="statusText">正在检测后端…</span></div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <nav class="sidebar" aria-label="主导航">
+    <p class="nav-label">功能</p>
+    <button class="nav-item active" data-view="home">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>概览</span>
+    </button>
+    <button class="nav-item" data-view="user">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>用户端</span>
+    </button>
+    <button class="nav-item" data-view="admin">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>管理端</span>
+    </button>
+    <button class="nav-item" data-view="lab">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v6L5 19a1 1 0 0 0 .9 1.4h12.2A1 1 0 0 0 19 19l-5-10V3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>教学实验室</span>
+    </button>
+    <button class="nav-item" data-view="api">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5M13 5l-2 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>接口与源码</span>
+    </button>
+    <div class="nav-foot">
+      <span class="nav-foot-dot"></span>
+      所有按钮都真实请求后端，<br>不是模拟数据。
+    </div>
+  </nav>
+
+  <main class="content">
+
+    <!-- ========== 概览 ========== -->
+    <section class="view active" id="view-home">
+      <div class="card hero">
+        <div class="hero-copy">
+          <span class="eyebrow">瑞吉外卖 · 教学演示台</span>
+          <h2>把注册登录的每一行代码，<br>亲手点一遍。</h2>
+          <p>这里没有假数据。每一次点击都会真实请求本机的 Spring Boot 服务，穿过 Controller → Service → Mapper → MySQL，然后把原始响应摊开给你看。</p>
+          <div class="row">
+            <button class="btn btn-primary" id="btnGoUser">去用户端登录</button>
+            <button class="btn btn-soft" id="btnGoLab">跑 17 条教学用例</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 220 180" fill="none">
+            <circle cx="112" cy="86" r="78" fill="#FBE7D2"/>
+            <path d="M42 92h136c0 34-30 60-68 60s-68-26-68-60Z" fill="#FFFDF9" stroke="#E58B4C" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M36 92h148" stroke="#E58B4C" stroke-width="3" stroke-linecap="round"/>
+            <path d="M74 66c0-10 6-13 6-20M104 62c0-11 6-15 6-23M134 66c0-10 6-13 6-20" stroke="#E58B4C" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+            <path d="M78 122c12 8 56 8 68 0" stroke="#E9C9A8" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card step"><span class="step-no">01</span><h3>确认后端在线</h3><p>右上角绿灯亮起，说明 8090 的服务已经启动。没亮就先运行 <code>AuthApplication</code>。</p></div>
+        <div class="card step"><span class="step-no">02</span><h3>换个手机号登录</h3><p>用户端第一次登录会自动注册，第二次就变成「登录成功」，一个接口两种身份。</p></div>
+        <div class="card step"><span class="step-no">03</span><h3>跑一遍实验室</h3><p>17 条用例对应 api.http，逐条真实请求并自动比对期望结果。</p></div>
+      </div>
+
+      <div class="card note soft">
+        <strong>本次新增：README 练习 1、2 已落地</strong>
+        <p><b>练习 1</b>：验证码改成 <code>SecureRandom</code> 生成的 6 位真随机码，存进服务端内存（5 分钟过期）；<code>sendCode()</code> 返回 <code>void</code>、只把码打印到控制台，响应里再也拿不到。<b>练习 2</b>：管理端同一账号 5 分钟内失败 5 次就锁定，成功登录清零；连「账号不存在」也计数，以免报错差异泄露账号是否存在。</p>
+        <p>为了让本演示台仍能一键跑完 17 条用例，额外开了一个醒目标注「仅教学、生产必须删」的辅助接口 <code>GET /demo/sms-code</code>（由 <code>takeout.teaching-helper</code> 控制）。把它设为 <code>false</code> 就回到纯严格状态：验证码只能去服务端控制台看、手动填。</p>
+      </div>
+
+      <div class="section-title"><h3>当前令牌</h3><p>存在浏览器 localStorage 里，管理端与用户端各用一把，互不覆盖</p></div>
+      <div class="grid-2">
+        <div class="card token-card">
+          <div class="token-head"><span class="token-badge admin">管理端</span><span class="token-state" id="adminTokenState">未登录</span></div>
+          <code class="token-preview" id="adminTokenPreview">—</code>
+          <div class="row"><button class="btn btn-ghost btn-sm" data-copy="admin">复制令牌</button><button class="btn btn-ghost btn-sm" data-clear="admin">清除</button></div>
+        </div>
+        <div class="card token-card">
+          <div class="token-head"><span class="token-badge user">用户端</span><span class="token-state" id="userTokenState">未登录</span></div>
+          <code class="token-preview" id="userTokenPreview">—</code>
+          <div class="row"><button class="btn btn-ghost btn-sm" data-copy="user">复制令牌</button><button class="btn btn-ghost btn-sm" data-clear="user">清除</button></div>
+        </div>
+      </div>
+
+      <div class="card note">
+        <strong>关于退出登录</strong>
+        <p>后端 <code>/admin/logout</code> 什么都没做 —— JWT 是无状态的，服务端不存会话。真正的「退出」就是前端把 localStorage 里的令牌删掉，令牌本身在 7 天内依然有效。这正是教材想让你看见的特点。</p>
+      </div>
+    </section>
+
+    <!-- ========== 用户端 ========== -->
+    <section class="view" id="view-user">
+      <div class="section-title"><h2>用户端 · 点餐登录</h2><p>手机号 + 验证码，首次登录自动注册，不需要密码</p></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">登录 / 注册</h3>
+          <p class="hint">练习 1 后验证码是 <b>真随机 6 位</b>，接口不再返回。开启教学辅助时会自动填入；关闭时请看服务端控制台打印的码，手动填进来。</p>
+          <label class="field"><span>手机号</span><input id="uPhone" type="tel" value="13800001111" autocomplete="off"></label>
+          <label class="field"><span>验证码</span><input id="uCode" type="text" placeholder="6 位验证码" autocomplete="off"></label>
+          <div class="row wrap">
+            <button class="btn btn-soft" id="btnSendCode">获取验证码</button>
+            <button class="btn btn-primary" id="btnUserLogin">登录 / 注册</button>
+            <button class="btn btn-ghost btn-sm" id="btnNewPhone">换个新号码</button>
+          </div>
+          <div class="inline-result" id="userLoginResult"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">我的资料</h3>
+          <p class="hint"><code>GET /user/info</code> 不在拦截器白名单里，必须带用户端令牌。</p>
+          <div class="row wrap">
+            <button class="btn btn-soft" id="btnUserInfo">查看我的资料</button>
+            <button class="btn btn-ghost btn-sm" id="btnUserInfoNoToken">不带令牌试试</button>
+            <button class="btn btn-ghost btn-sm" id="btnUserInfoAdminToken">用管理端令牌冒充</button>
+            <button class="btn btn-ghost btn-sm" id="btnUserLogout">退出登录</button>
+          </div>
+          <div class="inline-result" id="userInfoResult"></div>
+        </div>
+      </div>
+
+      <div class="card note">
+        <strong>这一端在教什么</strong>
+        <p>① 注册和登录合并成同一个方法 —— <code>UserAuthService.login()</code> 查不到人就就地插入；② 返回的 <code>isNewUser</code> 告诉前端该说「欢迎新用户」还是「登录成功」；③ 用户表里根本没有 password 字段；④ 手机号唯一索引是并发注册的最后一道闸。</p>
+        <p>练习 1 之后还多了一步：验证码由 <code>sendCode()</code> 用 <code>SecureRandom</code> 生成、存进服务端 <code>ConcurrentHashMap</code>，<code>login()</code> 再从服务端取出来比对。响应里已经没有 <code>data.code</code> 了 —— 这就是「不再返回给前端」。</p>
+      </div>
+    </section>
+
+    <!-- ========== 管理端 ========== -->
+    <section class="view" id="view-admin">
+      <div class="section-title"><h2>管理端 · 后台</h2><p>账号密码登录、令牌校验、开通员工账号、修改密码</p></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">管理员登录</h3>
+          <p class="hint">四个按钮对应登录的四道关卡，点一下就能看见不同的失败原因。练习 2 之后，同一账号连错 5 次会被锁 5 分钟。</p>
+          <label class="field"><span>账号</span><input id="aUsername" type="text" value="admin" autocomplete="off"></label>
+          <label class="field"><span>密码</span><input id="aPassword" type="text" value="123456" autocomplete="off"></label>
+          <div class="row wrap">
+            <button class="btn btn-primary" id="btnAdminLogin">登录</button>
+            <button class="btn btn-ghost btn-sm" data-scenario="ok">正确账号</button>
+            <button class="btn btn-ghost btn-sm" data-scenario="wrong">密码错误</button>
+            <button class="btn btn-ghost btn-sm" data-scenario="missing">账号不存在</button>
+            <button class="btn btn-ghost btn-sm" data-scenario="disabled">账号停用</button>
+          </div>
+          <div class="inline-result" id="adminLoginResult"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">当前登录人</h3>
+          <p class="hint">拦截器验签通过后把 id 写进 ThreadLocal，Controller 才能查到「我是谁」。</p>
+          <div class="row wrap">
+            <button class="btn btn-soft" id="btnAdminInfo">带令牌查询</button>
+            <button class="btn btn-ghost btn-sm" id="btnAdminInfoNoToken">不带令牌</button>
+            <button class="btn btn-ghost btn-sm" id="btnAdminInfoUserToken">用用户令牌冒充</button>
+            <button class="btn btn-ghost btn-sm" id="btnAdminLogout">退出登录</button>
+          </div>
+          <div class="inline-result" id="adminInfoResult"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">开通员工账号</h3>
+          <p class="hint">管理端的「注册」：只能由已登录管理员创建，密码用 BCrypt 加密入库，留空则默认 <code>123456</code>。</p>
+          <div class="form-grid">
+            <label class="field"><span>登录账号</span><input id="eUsername" type="text" placeholder="例如 zhaoliu" autocomplete="off"></label>
+            <label class="field"><span>姓名</span><input id="eName" type="text" placeholder="例如 赵六" autocomplete="off"></label>
+            <label class="field"><span>手机号</span><input id="ePhone" type="tel" placeholder="13800000009" autocomplete="off"></label>
+            <label class="field"><span>密码（可留空）</span><input id="ePassword" type="text" placeholder="留空为 123456" autocomplete="off"></label>
+          </div>
+          <div class="row"><button class="btn btn-primary" id="btnAddEmployee">创建账号</button><button class="btn btn-ghost btn-sm" id="btnEmployeeDemo">填个新账号</button></div>
+          <div class="inline-result" id="employeeResult"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">修改密码</h3>
+          <p class="hint">必须先验原密码 —— 否则令牌被盗后，攻击者可以直接改密占号。新密码至少 6 位。</p>
+          <label class="field"><span>原密码</span><input id="pOld" type="text" value="123456" autocomplete="off"></label>
+          <label class="field"><span>新密码</span><input id="pNew" type="text" placeholder="至少 6 位" autocomplete="off"></label>
+          <div class="row"><button class="btn btn-primary" id="btnChangePwd">确认修改</button><button class="btn btn-ghost btn-sm" id="btnPwdWrongDemo">故意填错原密码</button></div>
+          <div class="inline-result" id="passwordResult"></div>
+        </div>
+      </div>
+
+      <div class="card note">
+        <strong>为什么「密码错误」和「账号不存在」提示一模一样</strong>
+        <p>故意的。如果两者文案不同，攻击者就能靠报错差异一个个试出哪些账号真实存在（账号枚举）。改完密码后旧令牌依然能用，这也是 JWT 无状态带来的代价，教材把它留作练习。</p>
+        <p>练习 2 之后，<code>EmployeeService.login()</code> 最前面多了一关：用 <code>ConcurrentHashMap</code> 按账号记失败次数，5 分钟内累计 5 次就返回「尝试次数过多，请 5 分钟后再试」，成功登录清零。连「账号不存在」也计数，否则报错差异会重新暴露账号是否存在。计数器在内存里，<b>重启服务即清空</b>。</p>
+      </div>
+    </section>
+
+    <!-- ========== 教学实验室 ========== -->
+    <section class="view" id="view-lab">
+      <div class="section-title"><h2>教学实验室</h2><p>api.http 里的 17 条用例，逐条真实请求并自动比对期望结果</p></div>
+      <div class="card lab-head">
+        <div>
+          <p class="hint">每次运行都会生成全新的手机号和账号名，所以可以反复跑，不会撞上「账号已存在」或「已是老用户」。</p>
+          <p class="hint">第 7、16 条需要一个用户端令牌，运行前会先用另一个新手机号 quietly 准备一把。</p>
+          <p class="hint">练习 1 后验证码是随机的：运行前会先探测能否自动取码，若已切到纯严格模式则给出提示而不是一堆红叉。</p>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" id="btnRunAll">运行全部 17 条</button>
+          <button class="btn btn-ghost btn-sm" id="btnClearLab">清空结果</button>
+        </div>
+      </div>
+      <div class="lab-summary" id="labSummary">尚未运行</div>
+      <div class="lab-list" id="labList"></div>
+    </section>
+
+    <!-- ========== 接口与源码 ========== -->
+    <section class="view" id="view-api">
+      <div class="section-title"><h2>接口与源码</h2><p>页面上的每个按钮，对应源码里的哪一段</p></div>
+      <div class="card table-card">
+        <table class="api-table">
+          <thead><tr><th>接口</th><th>路径</th><th>令牌</th><th>对应源码</th><th>教学要点</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method post">POST</span></td><td>/admin/login</td><td>不需要</td><td>AdminAuthController → EmployeeService.login</td><td>五道关卡（含练习 2 失败次数）、防账号枚举、签发管理端令牌</td></tr>
+            <tr><td><span class="method get">GET</span></td><td>/admin/info</td><td>管理端</td><td>AdminTokenInterceptor → BaseContext</td><td>验签 + ThreadLocal 传 id</td></tr>
+            <tr><td><span class="method post">POST</span></td><td>/admin/logout</td><td>管理端</td><td>AdminAuthController.logout</td><td>JWT 无状态，服务端不存会话</td></tr>
+            <tr><td><span class="method put">PUT</span></td><td>/admin/password</td><td>管理端</td><td>EmployeeService.changePassword</td><td>必须验原密码，BCrypt 重新加密</td></tr>
+            <tr><td><span class="method post">POST</span></td><td>/admin/employee</td><td>管理端</td><td>EmployeeController → EmployeeService.save</td><td>查重 + BCrypt + 唯一索引兜底</td></tr>
+            <tr><td><span class="method post">POST</span></td><td>/user/sendCode</td><td>不需要</td><td>UserAuthService.sendCode ← 练习 1</td><td>正则校验手机号，SecureRandom 真随机 6 位，只打印控制台，响应不含验证码</td></tr>
+            <tr><td><span class="method post">POST</span></td><td>/user/login</td><td>不需要</td><td>UserAuthService.login ← 练习 1</td><td>服务端比对验证码、登录注册合一、isNewUser、用户端令牌</td></tr>
+            <tr><td><span class="method get">GET</span></td><td>/user/info</td><td>用户端</td><td>UserTokenInterceptor → UserAuthController</td><td>双密钥隔离，管理端令牌验不过</td></tr>
+            <tr><td><span class="method get">GET</span></td><td>/demo/sms-code</td><td>不需要</td><td>TeachingController ⚠️ 仅教学，生产删除</td><td>教学后门：读当前验证码，由 takeout.teaching-helper 控制；开启时任何人都能查到别人的码</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card note">
+        <strong>统一响应结构</strong>
+        <p>所有接口都返回 <code>{ code, msg, data }</code>：<code>1</code> 成功、<code>0</code> 业务失败、<code>401</code> 未登录。注意 401 的 HTTP 状态码其实是 200，真正的状态放在响应体的 <code>code</code> 里 —— 这样前端拦截器不用分两套逻辑处理。</p>
+      </div>
+
+      <div class="card note soft">
+        <strong>练习 1、2 改了哪些文件</strong>
+        <p><b>练习 1</b>：<code>service/UserAuthService.java</code>（真随机 + 内存存储 + 服务端校验）、<code>controller/UserAuthController.java</code>（响应去掉 code）、<code>application.yml</code>（删掉固定的 <code>demo-sms-code</code>，新增 <code>sms.code-ttl-minutes</code>）。<b>练习 2</b>：<code>service/EmployeeService.java</code>（<code>ConcurrentHashMap</code> 计数 + 锁定 + 成功清零）。新增 <code>controller/TeachingController.java</code> 是纯教学辅助，生产必须删除。</p>
+      </div>
+
+      <div class="card note soft">
+        <strong>源码在哪找</strong>
+        <p>后端源码在 <code>src/main/java/com/shiguang/takeout/</code> 下：<code>controller/</code> 收参数、<code>service/</code> 做业务判断、<code>interceptor/</code> 验令牌、<code>common/</code> 放 JWT 与统一响应、<code>config/WebMvcConfig.java</code> 注册拦截器与跨域。本页面的三个文件都在 <code>frontend/</code> 里，另有一份副本在 <code>src/main/resources/static/</code>（供 8090 直接访问），改完页面记得跑项目根的 <code>sync-frontend.bat</code>。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="inspector" aria-label="代码观察窗">
+    <div class="inspector-head">
+      <div><h2>代码观察窗</h2><p>请求、响应、源码位置</p></div>
+      <button class="btn btn-ghost btn-sm" id="btnClearLog">清空</button>
+    </div>
+    <div class="inspector-body">
+      <div class="inspector-card">
+        <p class="mini-title">最近一次请求</p>
+        <div id="reqBox" class="empty-box">还没有发起请求</div>
+      </div>
+      <div class="inspector-card">
+        <p class="mini-title">响应 <span class="mini-extra" id="resTime"></span></p>
+        <div id="resBox" class="empty-box">—</div>
+        <button class="btn btn-ghost btn-sm copy-res" id="btnCopyRes">复制响应</button>
+      </div>
+      <div class="inspector-card">
+        <p class="mini-title">这段代码在哪</p>
+        <div id="srcBox" class="empty-box">发一个请求看看</div>
+      </div>
+      <div class="inspector-card">
+        <p class="mini-title">调用记录 <span class="mini-extra">最近 8 条</span></p>
+        <ul class="log-list" id="logList"><li class="empty-log">—</li></ul>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

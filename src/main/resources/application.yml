@@ -1,0 +1,51 @@
+server:
+  # 故意用 8090，避免和主项目（8088）或其他程序冲突
+  port: 8090
+
+spring:
+  application:
+    name: auth-demo
+  profiles:
+    # 本机开发时读取 application-local.yml；该文件已被 .gitignore 排除
+    include: local
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 独立数据库 takeout_auth，只放 employee 和 user 两张表
+    url: jdbc:mysql://localhost:3306/takeout_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.shiguang.takeout.entity
+  configuration:
+    # 数据库下划线字段 → Java 驼峰属性（create_time → createTime）
+    map-underscore-to-camel-case: true
+    # 开发阶段打印 SQL，方便对照控制台看每一步查了什么
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 业务自定义配置
+takeout:
+  jwt:
+    # 两把不同的密钥：管理端令牌和用户端令牌互不通用
+    # 公开仓库绝不写真实密钥，请通过环境变量或 application-local.yml 提供
+    admin-secret: ${JWT_ADMIN_SECRET:replace-with-a-random-32-byte-admin-secret}
+    user-secret: ${JWT_USER_SECRET:replace-with-a-random-32-byte-user-secret}
+    # 有效期 7 天（毫秒）
+    expire: 604800000
+  # 练习 1：验证码有效期（分钟）。真实项目存 Redis 并设 TTL
+  sms:
+    code-ttl-minutes: 5
+  # ⚠️ 仅教学演示：允许 /demo/sms-code 读取当前验证码，供本机演示台自动填码。
+  #    练习 1 已经把验证码从 /user/sendCode 的响应里彻底拿掉，这里只是
+  #    为了让演示台仍能一键跑完 17 条用例。
+  #    生产环境必须设为 false 并删除 controller/TeachingController.java，
+  #    否则任何人都能查到任意手机号的验证码 —— 那正是练习 1 要堵的漏洞。
+  teaching-helper: ${TEACHING_HELPER:false}
+
+logging:
+  level:
+    com.shiguang.takeout: debug

@@ -1,0 +1,242 @@
+####################################################################
+#  注册登录接口测试（IDEA / WebStorm 可直接点左侧绿色箭头运行）
+#
+#  用法：
+#    1. 先启动 AuthApplication（端口 8090）
+#    2. 按顺序点每条请求左边的 ▶
+#    3. 第 1 条返回的 token，复制粘贴到下面的 @adminToken
+#    4. 再点第 2 条，观察「带令牌」和「不带令牌」的区别
+#
+#  ★ 练习 1 之后验证码变成真随机 6 位，/user/sendCode 的响应里不再有它：
+#    先点第 11 条发码 → 再点第 11b 条自动把码存起来（IDEA 会跑那段脚本）。
+#    第 13、14 条用 {{smsCode}} 引用这个变量。
+#    不用 IDEA 的话：去服务端控制台看打印的 6 位验证码，手动改顶部 @smsCode。
+#    把 teaching-helper 设为 false 后，第 11b 条会返回「教学辅助接口未启用」，
+#    那就只能走「看控制台 + 手动填」这条纯严格路径（这正是练习 1 的本意）。
+#
+#  ★ 练习 2 之后管理端同一账号 5 分钟内失败 5 次会被锁定，见末尾第 18 条。
+#    别拿 admin 反复点，否则实验室用例 1 会被自己的锁挡住。
+#
+#  没有 IDEA 也可以用 curl，每条请求下面都附了 curl 命令
+####################################################################
+
+@host = http://localhost:8090
+
+# 登录成功后把返回的 token 粘到这里（很长的一串，以 eyJ 开头）
+# 公开仓库不保存有效令牌；请在本机运行登录接口后自行填入
+@adminToken = 在这里粘贴管理端登录返回的token
+@userToken = 在这里粘贴用户端登录返回的token
+
+# 练习 1：真随机验证码。点第 11b 条会自动取到；或手动填控制台打印的 6 位码
+@smsCode = 000000
+
+
+### 1. 管理端登录 —— 账号密码正确
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+# curl:
+# curl -X POST http://localhost:8090/admin/login -H "Content-Type: application/json" -d "{\"username\":\"admin\",\"password\":\"123456\"}"
+
+
+### 2. 管理端登录 —— 密码错误
+# 期望：code=0，msg=账号或密码错误
+# 练习 2：这次会给 admin 记一次失败，第 1 条成功登录时会清零
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "wrong"
+}
+
+
+### 3. 管理端登录 —— 账号不存在
+# 期望：code=0，msg 同样是「账号或密码错误」
+# ★ 对比第 2 条：两条错误信息一模一样，这就是防「账号枚举」
+# 练习 2 连这个不存在的账号也计数，避免锁定提示泄露账号是否存在
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "notexist",
+  "password": "123456"
+}
+
+
+### 4. 管理端登录 —— 账号被停用
+# 期望：code=0，msg=该账号已被禁用，请联系管理员
+# 说明：密码是对的，但 status=0，卡在第三道关卡（停用不计入失败次数）
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "disabled",
+  "password": "123456"
+}
+
+
+### 5. 查当前登录人 —— 带令牌
+# 期望：code=1，返回 admin 的信息
+GET {{host}}/admin/info
+token: {{adminToken}}
+
+
+### 6. 查当前登录人 —— 不带令牌
+# 期望：code=401，msg=登录已失效，请重新登录
+# ★ 注意：HTTP 状态码是 200，401 在响应体的 code 字段里
+GET {{host}}/admin/info
+
+
+### 7. 查当前登录人 —— 用用户端令牌冒充管理端
+# 期望：code=401
+# ★ 这就是双密钥隔离：签名用的是 user-secret，管理端用 admin-secret 验，必然失败
+GET {{host}}/admin/info
+token: {{userToken}}
+
+
+### 8. 新增管理端账号（管理端的「注册」）
+# 期望：code=1，账号创建成功
+POST {{host}}/admin/employee
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "username": "wangwu",
+  "password": "123456",
+  "name": "王五",
+  "phone": "13800000002",
+  "role": "EMPLOYEE"
+}
+
+
+### 9. 再新增一次同名账号
+# 期望：code=0，msg=账号已存在，请更换
+# ★ 这次是应用层 countByUsername 拦住的
+POST {{host}}/admin/employee
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "username": "wangwu",
+  "password": "123456",
+  "name": "王五2",
+  "phone": "13800000003"
+}
+
+
+### 10. 修改密码 —— 原密码错误
+# 期望：code=0，msg=原密码不正确
+PUT {{host}}/admin/password
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "oldPassword": "wrong",
+  "newPassword": "654321"
+}
+
+
+### 11. 用户端发验证码（练习 1）
+# 期望：code=1，data 为 null —— 响应里再也拿不到验证码
+# 验证码由 SecureRandom 生成，只打印到服务端控制台，服务端存 5 分钟
+POST {{host}}/user/sendCode?phone=13800001111
+
+
+### 11b. 教学辅助：取回刚才那条随机码（仅本机演示，生产必须删除）
+# 期望：code=1，data.code 是 6 位随机数字
+# 下面这段脚本由 IDEA HTTP Client 执行，把结果存进 {{smsCode}}
+# 若脚本没生效 / 用的是纯严格模式，就手动把顶部 @smsCode 改成控制台打印的码
+GET {{host}}/demo/sms-code?phone=13800001111
+> {%
+    client.global.set("smsCode", response.body.data.code);
+%}
+
+
+### 12. 用户端发验证码 —— 手机号格式错误
+# 期望：code=0，msg=手机号格式不正确
+POST {{host}}/user/sendCode?phone=12345
+
+
+### 13. 用户端登录 —— 第一次（自动注册）
+# 期望：code=1，msg=欢迎新用户，已自动注册，isNewUser=true
+# ★ 验证码来自第 11b 条的 {{smsCode}}，不再是写死的 123456
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "{{smsCode}}"
+}
+
+
+### 14. 用户端登录 —— 第二次（同一个手机号）
+# 期望：code=1，msg=登录成功，isNewUser=false
+# ★ 对比第 13 条：同一个接口，第一次是注册，第二次是登录
+# 教学包为配合这两条连续登录，验证码在 5 分钟内可复用（真实项目应用后即焚）
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "{{smsCode}}"
+}
+
+
+### 15. 用户端登录 —— 验证码错误
+# 期望：code=0，msg=验证码不正确
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "000000"
+}
+
+
+### 16. 查当前用户 —— 带用户令牌
+# 期望：code=1，返回手机号和昵称
+GET {{host}}/user/info
+token: {{userToken}}
+
+
+### 17. 查当前用户 —— 用管理端令牌冒充用户端
+# 期望：code=401
+GET {{host}}/user/info
+token: {{adminToken}}
+
+
+####################################################################
+#  练习 2 专项验证
+####################################################################
+
+### 18. 同一账号连错 5 次 → 锁定（把这一条连点 5 次）
+# 用专门的测试账号 locktest，别用 admin，免得把用例 1 锁住。
+# 第 1~4 次：code=0「账号或密码错误」
+# 第 5 次：  code=0「尝试次数过多，请 5 分钟后再试」
+# 之后连正确密码也会被最前面的 ⓪ 关卡拦住，
+# 直到 5 分钟窗口过去自动解锁，或重启服务清空内存计数。
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "locktest",
+  "password": "wrong"
+}
+
+
+### 19. 练习 2 对照：成功登录会清零失败次数
+# 期望：code=1「登录成功」
+# 看 EmployeeService.login() 里的 attempts.remove(username)
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}

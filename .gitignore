@@ -1,0 +1,25 @@
+# Maven / Java build output
+target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Local runtime files
+*.log
+debug.log
+.env
+.env.*
+
+# Local secrets: copy application-local.yml.example to application-local.yml
+src/main/resources/application-local.yml
+
+# OS
+.DS_Store
+Thumbs.db

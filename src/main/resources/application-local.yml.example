@@ -1,0 +1,12 @@
+# 复制本文件为 application-local.yml，再填入本机真实配置。
+# application-local.yml 已被 .gitignore 排除，请勿提交。
+spring:
+  datasource:
+    username: root
+    password: "请填写本机 MySQL 口令"
+
+takeout:
+  jwt:
+    admin-secret: "请改成随机的至少 32 字节字符串"
+    user-secret: "请改成另一串随机的至少 32 字节字符串"
+  teaching-helper: true
