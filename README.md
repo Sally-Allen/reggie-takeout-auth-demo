@@ -19,7 +19,7 @@
     ├── java/com/shiguang/takeout/
     │   ├── AuthApplication.java          启动类
     │   ├── common/
-    │   │   ├── Result.java               统一响应格式 {code, msg, data}
+    │   │   ├── Result.java               统一响应格式 {code, msg, data}（码表见 ResultCode.java）
     │   │   ├── BusinessException.java    业务异常
     │   │   ├── GlobalExceptionHandler.java  全局异常处理
     │   │   ├── JwtUtil.java              ★ 令牌签发与校验（双密钥）
@@ -105,7 +105,7 @@ curl -X POST http://localhost:8090/admin/login \
 
 ```json
 {
-  "code": 1,
+  "code": 200,
   "msg": "登录成功",
   "data": {
     "token": "<登录接口返回的 JWT，以 eyJ 开头>",
@@ -116,6 +116,23 @@ curl -X POST http://localhost:8090/admin/login \
   }
 }
 ```
+
+所有接口的响应体都是 `{ code, msg, data }`，`code` 全部来自 `common/ResultCode.java` 这个枚举，不再有散落各处的魔法数字：
+
+| code | 含义 | 典型场景 |
+| --- | --- | --- |
+| 200 | 成功 | 登录成功、查询成功、增删改成功 |
+| 400 | 参数错误 | 用户名为空、手机号格式不对、新密码不足 6 位 |
+| 401 | 未登录 / 令牌失效 | 不带令牌访问 `/admin/info`，或拿用户端令牌冒充 |
+| 4001 | 账号或密码错误 | 密码错、账号不存在（两者文案刻意相同，防账号枚举） |
+| 4002 | 账号被停用 | 密码对但 status=0 |
+| 4003 | 账号已存在 | 新增员工时用户名重复 |
+| 4004 | 原密码不正确 | 改密码时原密码填错 |
+| 4005 | 验证码不正确 | 未获取、已过期、填错 |
+| 4006 | 尝试次数过多 | 5 分钟内连错 5 次，账号临时锁定 |
+| 500 | 服务端异常 | 兜底，日志里留有完整堆栈 |
+
+注意：HTTP 状态码始终是 200，真正的结果在响应体的 `code` 里 —— 前端 axios 不会因为 400/500 走 catch 分支，业务处理只有一条路径。
 
 把 `token` 那串复制出来，粘到 `api.http` 顶部的 `@adminToken` 后面，就能测试需要登录的接口了。
 

@@ -2,6 +2,7 @@ package com.shiguang.takeout.service;
 
 import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.JwtUtil;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.dto.UserLoginDTO;
 import com.shiguang.takeout.entity.User;
 import com.shiguang.takeout.mapper.UserMapper;
@@ -81,7 +82,7 @@ public class UserAuthService {
      */
     public void sendCode(String phone) {
         if (phone == null || !phone.matches("^1[3-9]\\d{9}$")) {
-            throw new BusinessException("手机号格式不正确");
+            throw new BusinessException(ResultCode.PARAM_ERROR, "手机号格式不正确");
         }
         // String.format("%06d", ...) 保证不足 6 位时前面补 0，例如 42 → "000042"
         String code = String.format("%06d", random.nextInt(1_000_000));
@@ -120,14 +121,14 @@ public class UserAuthService {
         // ① 校验验证码：从服务端自己存的记录里取，不再和配置文件里的固定值比对
         SmsCode stored = codeStore.get(dto.getPhone());
         if (stored == null) {
-            throw new BusinessException("请先获取验证码");
+            throw new BusinessException(ResultCode.CODE_ERROR, "请先获取验证码");
         }
         if (System.currentTimeMillis() > stored.expireAt) {
             codeStore.remove(dto.getPhone());
-            throw new BusinessException("验证码已过期，请重新获取");
+            throw new BusinessException(ResultCode.CODE_ERROR, "验证码已过期，请重新获取");
         }
         if (!stored.code.equals(dto.getCode())) {
-            throw new BusinessException("验证码不正确");
+            throw new BusinessException(ResultCode.CODE_ERROR, "验证码不正确");
         }
         // 真实项目这里应该 codeStore.remove(phone) —— 用后即焚。
         // 本教学包为配合 api.http 第 13、14 条连续登录，暂时保留到过期为止。

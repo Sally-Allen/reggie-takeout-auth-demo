@@ -127,9 +127,10 @@
 
   function codeKind(res, err) {
     if (err) return { kind: 'bad', tag: '网络异常' };
-    if (res && res.code === 1) return { kind: 'ok', tag: '成功 code=1' };
+    if (res && res.code === 200) return { kind: 'ok', tag: '成功 code=200' };
     if (res && res.code === 401) return { kind: 'bad', tag: '未登录 401' };
-    if (res && res.code === 0) return { kind: 'warn', tag: '业务失败 0' };
+    if (res && res.code >= 500) return { kind: 'bad', tag: '服务端异常 ' + res.code };
+    if (res && res.code >= 400) return { kind: 'warn', tag: '业务失败 code=' + res.code };
     return { kind: 'bad', tag: '未知响应' };
   }
 
@@ -236,7 +237,7 @@
       label: '教学辅助：读取当前验证码', method: 'GET',
       path: '/demo/sms-code?phone=' + encodeURIComponent(phone), token: null, quiet: true
     });
-    const code = r.res && r.res.code === 1 && r.res.data && r.res.data.code;
+    const code = r.res && r.res.code === 200 && r.res.data && r.res.data.code;
     return code || '';
   }
 
@@ -246,7 +247,7 @@
       label: '发送验证码', method: 'POST',
       path: '/user/sendCode?phone=' + encodeURIComponent(phone), token: null, quiet: true
     });
-    if (!r.res || r.res.code !== 1) return '';
+    if (!r.res || r.res.code !== 200) return '';
     return await fetchSmsCode(phone);
   }
 
@@ -257,7 +258,7 @@
       label: '发送验证码（探测教学辅助）', method: 'POST',
       path: '/user/sendCode?phone=' + encodeURIComponent(phone), token: null, quiet: true
     });
-    if (!r.res || r.res.code !== 1) return false;
+    if (!r.res || r.res.code !== 200) return false;
     return !!(await fetchSmsCode(phone));
   }
 
@@ -309,7 +310,7 @@
       label: '检测后端连通性', method: 'POST',
       path: '/user/sendCode?phone=13800000000', token: null, quiet: true
     });
-    const online = !err && res && res.code === 1;
+    const online = !err && res && res.code === 200;
     setStatus(online ? 'online' : 'offline', online ? '后端已连接' : '后端未启动');
     refreshTokens();
     if (!quiet) toast(online ? '后端连接正常' : '后端没响应，请先运行 AuthApplication', online ? 'success' : 'error');
@@ -322,7 +323,7 @@
       label: '自动登录管理端', method: 'POST', path: '/admin/login',
       body: { username: 'admin', password: '123456' }, token: null
     });
-    if (res && res.code === 1 && res.data && res.data.token) {
+    if (res && res.code === 200 && res.data && res.data.token) {
       store.setAdmin(res.data.token); refreshTokens();
       return res.data.token;
     }
@@ -342,7 +343,7 @@
       label: '准备用户端令牌', method: 'POST', path: '/user/login',
       body: { phone, code }, token: null, quiet: true
     });
-    if (res && res.code === 1 && res.data && res.data.token) {
+    if (res && res.code === 200 && res.data && res.data.token) {
       store.setUser(res.data.token); refreshTokens();
       return res.data.token;
     }
@@ -359,32 +360,32 @@
 
   /* ================= 教学实验室 17 条用例 ================= */
   const CASES = [
-    { no: 1, group: '管理端登录 · 四道关卡', name: '账号密码正确', expect: 'code=1 登录成功，返回 token',
+    { no: 1, group: '管理端登录 · 四道关卡', name: '账号密码正确', expect: 'code=200 登录成功，返回 token',
       run: async (c) => {
         const { res } = await call({ label: '用例1 管理端登录-正确', method: 'POST', path: '/admin/login', body: { username: 'admin', password: '123456' }, token: null });
-        if (res && res.code === 1 && res.data && res.data.token) { c.adminToken = res.data.token; store.setAdmin(c.adminToken); refreshTokens(); }
-        return { pass: res && res.code === 1 && res.msg === '登录成功' && !!(res.data && res.data.token), actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        if (res && res.code === 200 && res.data && res.data.token) { c.adminToken = res.data.token; store.setAdmin(c.adminToken); refreshTokens(); }
+        return { pass: res && res.code === 200 && res.msg === '登录成功' && !!(res.data && res.data.token), actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 2, group: '管理端登录 · 四道关卡', name: '密码错误', expect: 'code=0 账号或密码错误',
+    { no: 2, group: '管理端登录 · 四道关卡', name: '密码错误', expect: 'code=4001 账号或密码错误',
       run: async (c) => {
         const { res } = await call({ label: '用例2 管理端登录-密码错误', method: 'POST', path: '/admin/login', body: { username: 'admin', password: 'wrong' }, token: null });
         c.case2Msg = res && res.msg;
-        return { pass: res && res.code === 0 && res.msg === '账号或密码错误', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        return { pass: res && res.code === 4001 && res.msg === '账号或密码错误', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 3, group: '管理端登录 · 四道关卡', name: '账号不存在（防枚举）', expect: 'code=0，文案与第 2 条完全一致',
+    { no: 3, group: '管理端登录 · 四道关卡', name: '账号不存在（防枚举）', expect: 'code=4001，文案与第 2 条完全一致',
       run: async (c) => {
         const { res } = await call({ label: '用例3 管理端登录-账号不存在', method: 'POST', path: '/admin/login', body: { username: 'notexist', password: '123456' }, token: null });
-        return { pass: res && res.code === 0 && res.msg === '账号或密码错误' && res.msg === c.case2Msg, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        return { pass: res && res.code === 4001 && res.msg === '账号或密码错误' && res.msg === c.case2Msg, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 4, group: '管理端登录 · 四道关卡', name: '账号被停用', expect: 'code=0 该账号已被禁用，请联系管理员',
+    { no: 4, group: '管理端登录 · 四道关卡', name: '账号被停用', expect: 'code=4002 该账号已被禁用，请联系管理员',
       run: async () => {
         const { res } = await call({ label: '用例4 管理端登录-账号停用', method: 'POST', path: '/admin/login', body: { username: 'disabled', password: '123456' }, token: null });
-        return { pass: res && res.code === 0 && res.msg === '该账号已被禁用，请联系管理员', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        return { pass: res && res.code === 4002 && res.msg === '该账号已被禁用，请联系管理员', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 5, group: '令牌校验与双密钥隔离', name: '带令牌查当前登录人', expect: 'code=1，username = admin',
+    { no: 5, group: '令牌校验与双密钥隔离', name: '带令牌查当前登录人', expect: 'code=200，username = admin',
       run: async (c) => {
         const { res } = await call({ label: '用例5 查当前登录人-带令牌', method: 'GET', path: '/admin/info', token: c.adminToken || null });
-        return { pass: res && res.code === 1 && res.data && res.data.username === 'admin', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + (res && res.data ? ' · ' + res.data.username : '') };
+        return { pass: res && res.code === 200 && res.data && res.data.username === 'admin', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + (res && res.data ? ' · ' + res.data.username : '') };
       } },
     { no: 6, group: '令牌校验与双密钥隔离', name: '不带令牌', expect: 'code=401 登录已失效（HTTP 仍是 200）',
       run: async () => {
@@ -396,60 +397,60 @@
         const { res } = await call({ label: '用例7 用户令牌冒充管理端', method: 'GET', path: '/admin/info', token: c.userToken || null });
         return { pass: res && res.code === 401, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 8, group: '管理端注册与修改密码', name: '新增管理端账号', expect: 'code=1 账号创建成功',
+    { no: 8, group: '管理端注册与修改密码', name: '新增管理端账号', expect: 'code=200 账号创建成功',
       run: async (c) => {
         const { res } = await call({ label: '用例8 新增管理端账号', method: 'POST', path: '/admin/employee', token: c.adminToken || null,
           body: { username: c.username, password: '123456', name: '实验室账号', phone: freshPhone(), role: 'EMPLOYEE' } });
-        return { pass: res && res.code === 1 && /创建成功/.test(res.msg || ''), actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        return { pass: res && res.code === 200 && /创建成功/.test(res.msg || ''), actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 9, group: '管理端注册与修改密码', name: '重复新增同名账号', expect: 'code=0 账号已存在，请更换',
+    { no: 9, group: '管理端注册与修改密码', name: '重复新增同名账号', expect: 'code=4003 账号已存在，请更换',
       run: async (c) => {
         const { res } = await call({ label: '用例9 重复新增同名账号', method: 'POST', path: '/admin/employee', token: c.adminToken || null,
           body: { username: c.username, password: '123456', name: '实验室账号2', phone: freshPhone() } });
-        return { pass: res && res.code === 0 && res.msg === '账号已存在，请更换', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        return { pass: res && res.code === 4003 && res.msg === '账号已存在，请更换', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 10, group: '管理端注册与修改密码', name: '改密码-原密码错误', expect: 'code=0 原密码不正确',
+    { no: 10, group: '管理端注册与修改密码', name: '改密码-原密码错误', expect: 'code=4004 原密码不正确',
       run: async (c) => {
         const { res } = await call({ label: '用例10 改密码-原密码错误', method: 'PUT', path: '/admin/password', token: c.adminToken || null,
           body: { oldPassword: 'wrong', newPassword: '654321' } });
-        return { pass: res && res.code === 0 && res.msg === '原密码不正确', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        return { pass: res && res.code === 4004 && res.msg === '原密码不正确', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 11, group: '用户端验证码与登录 / 注册', name: '发验证码', expect: 'code=1，响应不再含验证码（练习 1）',
+    { no: 11, group: '用户端验证码与登录 / 注册', name: '发验证码', expect: 'code=200，响应不再含验证码（练习 1）',
       run: async (c) => {
         const { res } = await call({ label: '用例11 用户端发验证码', method: 'POST', path: '/user/sendCode?phone=' + c.phone, token: null });
         const code = await fetchSmsCode(c.phone);
         c.code = code;
         const noLeak = !(res && res.data && res.data.code);
-        return { pass: res && res.code === 1 && noLeak && !!code, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + (code ? ' · 取到随机码 ' + code : ' · 未取到码') };
+        return { pass: res && res.code === 200 && noLeak && !!code, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + (code ? ' · 取到随机码 ' + code : ' · 未取到码') };
       } },
-    { no: 12, group: '用户端验证码与登录 / 注册', name: '手机号格式错误', expect: 'code=0 手机号格式不正确',
+    { no: 12, group: '用户端验证码与登录 / 注册', name: '手机号格式错误', expect: 'code=400 手机号格式不正确',
       run: async () => {
         const { res } = await call({ label: '用例12 验证码-手机号格式错误', method: 'POST', path: '/user/sendCode?phone=12345', token: null });
-        return { pass: res && res.code === 0 && res.msg === '手机号格式不正确', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        return { pass: res && res.code === 400 && res.msg === '手机号格式不正确', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 13, group: '用户端验证码与登录 / 注册', name: '首次登录（自动注册）', expect: 'code=1 欢迎新用户，isNewUser=true',
+    { no: 13, group: '用户端验证码与登录 / 注册', name: '首次登录（自动注册）', expect: 'code=200 欢迎新用户，isNewUser=true',
       run: async (c) => {
         const { res } = await call({ label: '用例13 用户端登录-首次自动注册', method: 'POST', path: '/user/login', body: { phone: c.phone, code: c.code }, token: null });
         const d = res && res.data || {};
         const isNew = d.isNewUser === true || d.newUser === true;
-        return { pass: res && res.code === 1 && res.msg === '欢迎新用户，已自动注册' && isNew, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + ' · isNewUser=' + isNew };
+        return { pass: res && res.code === 200 && res.msg === '欢迎新用户，已自动注册' && isNew, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + ' · isNewUser=' + isNew };
       } },
-    { no: 14, group: '用户端验证码与登录 / 注册', name: '第二次登录', expect: 'code=1 登录成功，isNewUser=false',
+    { no: 14, group: '用户端验证码与登录 / 注册', name: '第二次登录', expect: 'code=200 登录成功，isNewUser=false',
       run: async (c) => {
         const { res } = await call({ label: '用例14 用户端登录-第二次', method: 'POST', path: '/user/login', body: { phone: c.phone, code: c.code }, token: null });
         const d = res && res.data || {};
         const isNew = d.isNewUser === true || d.newUser === true;
-        return { pass: res && res.code === 1 && res.msg === '登录成功' && !isNew, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + ' · isNewUser=' + isNew };
+        return { pass: res && res.code === 200 && res.msg === '登录成功' && !isNew, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + ' · isNewUser=' + isNew };
       } },
-    { no: 15, group: '用户端验证码与登录 / 注册', name: '验证码错误', expect: 'code=0 验证码不正确',
+    { no: 15, group: '用户端验证码与登录 / 注册', name: '验证码错误', expect: 'code=4005 验证码不正确',
       run: async (c) => {
         const { res } = await call({ label: '用例15 用户端登录-验证码错误', method: 'POST', path: '/user/login', body: { phone: c.phone, code: '000000' }, token: null });
-        return { pass: res && res.code === 0 && res.msg === '验证码不正确', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
+        return { pass: res && res.code === 4005 && res.msg === '验证码不正确', actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') };
       } },
-    { no: 16, group: '最后的隔离验证', name: '带用户令牌查资料', expect: 'code=1，phone = 预备手机号',
+    { no: 16, group: '最后的隔离验证', name: '带用户令牌查资料', expect: 'code=200，phone = 预备手机号',
       run: async (c) => {
         const { res } = await call({ label: '用例16 查当前用户-带用户令牌', method: 'GET', path: '/user/info', token: c.userToken || null });
-        return { pass: res && res.code === 1 && res.data && res.data.phone === c.phone2, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + (res && res.data ? ' · ' + res.data.phone : '') };
+        return { pass: res && res.code === 200 && res.data && res.data.phone === c.phone2, actual: 'code=' + (res && res.code) + ' · ' + (res ? res.msg : '无响应') + (res && res.data ? ' · ' + res.data.phone : '') };
       } },
     { no: 17, group: '最后的隔离验证', name: '管理端令牌冒充用户端', expect: 'code=401（user-secret 验不过）',
       run: async (c) => {
@@ -569,7 +570,7 @@
       const phone = $('#uPhone').value.trim();
       const r = await call({ label: '用户端发验证码', method: 'POST', path: '/user/sendCode?phone=' + encodeURIComponent(phone), token: null });
       showInline('userLoginResult', r);
-      if (!r.res || r.res.code !== 1) return;
+      if (!r.res || r.res.code !== 200) return;
       const code = await fetchSmsCode(phone);
       if (code) {
         $('#uCode').value = code;
@@ -584,12 +585,12 @@
     $('#btnUserLogin').addEventListener('click', async () => {
       const body = { phone: $('#uPhone').value.trim(), code: $('#uCode').value.trim() };
       const r = await call({ label: '用户端登录 / 注册', method: 'POST', path: '/user/login', body, token: null });
-      if (r.res && r.res.code === 1 && r.res.data && r.res.data.token) {
+      if (r.res && r.res.code === 200 && r.res.data && r.res.data.token) {
         store.setUser(r.res.data.token); refreshTokens();
       }
       const d = r.res && r.res.data || {};
       const isNew = d.isNewUser === true || d.newUser === true;
-      showInline('userLoginResult', r, isNew ? '首次登录 → 自动注册' : (r.res && r.res.code === 1 ? '老用户 → 直接登录' : ''));
+      showInline('userLoginResult', r, isNew ? '首次登录 → 自动注册' : (r.res && r.res.code === 200 ? '老用户 → 直接登录' : ''));
     });
     $('#btnUserInfo').addEventListener('click', async () => {
       await ensureUserToken();
@@ -626,7 +627,7 @@
     $('#btnAdminLogin').addEventListener('click', async () => {
       const body = { username: $('#aUsername').value.trim(), password: $('#aPassword').value.trim() };
       const r = await call({ label: '管理端登录', method: 'POST', path: '/admin/login', body, token: null });
-      if (r.res && r.res.code === 1 && r.res.data && r.res.data.token) {
+      if (r.res && r.res.code === 200 && r.res.data && r.res.data.token) {
         store.setAdmin(r.res.data.token); refreshTokens();
       }
       showInline('adminLoginResult', r);
@@ -684,7 +685,7 @@
       const t = await ensureAdminToken();
       const r = await call({ label: '修改密码', method: 'PUT', path: '/admin/password', body, token: t || null });
       showInline('passwordResult', r);
-      if (r.res && r.res.code === 1) toast('密码已修改，旧令牌依然有效（JWT 无状态）', 'success');
+      if (r.res && r.res.code === 200) toast('密码已修改，旧令牌依然有效（JWT 无状态）', 'success');
     });
 
     /* --- 回车快捷提交 --- */

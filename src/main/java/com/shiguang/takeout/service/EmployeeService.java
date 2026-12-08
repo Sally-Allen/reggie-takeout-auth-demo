@@ -2,6 +2,7 @@ package com.shiguang.takeout.service;
 
 import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.JwtUtil;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.dto.AdminLoginDTO;
 import com.shiguang.takeout.dto.PasswordDTO;
 import com.shiguang.takeout.entity.Employee;
@@ -83,7 +84,7 @@ public class EmployeeService {
             if (now - attempt.windowStart > WINDOW_MILLIS) {
                 attempts.remove(username);          // 5 分钟窗口已过，自动解锁
             } else if (attempt.count >= MAX_FAILURES) {
-                throw new BusinessException("尝试次数过多，请 5 分钟后再试");
+                throw new BusinessException(ResultCode.TOO_MANY_ATTEMPTS);
             }
         }
 
@@ -91,19 +92,19 @@ public class EmployeeService {
         Employee employee = employeeMapper.getByUsername(username);
         if (employee == null) {
             recordFailure(username);
-            throw new BusinessException("账号或密码错误");
+            throw new BusinessException(ResultCode.LOGIN_FAILED);
         }
 
         // ② 校验密码：不是解密比对，而是把明文再算一遍哈希，比较结果
         if (!passwordEncoder.matches(dto.getPassword(), employee.getPassword())) {
             recordFailure(username);
-            throw new BusinessException("账号或密码错误");
+            throw new BusinessException(ResultCode.LOGIN_FAILED);
         }
 
         // ③ 校验状态：密码对了，但账号可能已被管理员停用
         //    停用不算「试密码失败」，否则 api.http 第 4 条的文案会被计数污染
         if (employee.getStatus() != null && employee.getStatus() == 0) {
-            throw new BusinessException("该账号已被禁用，请联系管理员");
+            throw new BusinessException(ResultCode.ACCOUNT_DISABLED);
         }
 
         // ④ 成功登录 → 失败次数清零（练习 2 提示里明确要求）
@@ -132,7 +133,8 @@ public class EmployeeService {
             return a;
         });
         if (current[0] >= MAX_FAILURES) {
-            throw new BusinessException("尝试次数过多，请 5 分钟后再试");
+            // 4006：账号临时锁定，和「密码错」区分开，前端可以据此提示「稍后再试」
+            throw new BusinessException(ResultCode.TOO_MANY_ATTEMPTS);
         }
     }
 
@@ -155,13 +157,13 @@ public class EmployeeService {
      */
     public void save(Employee employee) {
         if (!StringUtils.hasText(employee.getUsername())) {
-            throw new BusinessException("请输入登录账号");
+            throw new BusinessException(ResultCode.PARAM_ERROR, "请输入登录账号");
         }
         if (!StringUtils.hasText(employee.getName())) {
-            throw new BusinessException("请输入姓名");
+            throw new BusinessException(ResultCode.PARAM_ERROR, "请输入姓名");
         }
         if (employeeMapper.countByUsername(employee.getUsername().trim(), null) > 0) {
-            throw new BusinessException("账号已存在，请更换");
+            throw new BusinessException(ResultCode.ACCOUNT_EXISTS);
         }
 
         // 没填密码就用默认密码
@@ -184,13 +186,13 @@ public class EmployeeService {
     public void changePassword(Long id, PasswordDTO dto) {
         Employee employee = employeeMapper.getById(id);
         if (employee == null) {
-            throw new BusinessException("账号不存在");
+            throw new BusinessException(ResultCode.PARAM_ERROR, "账号不存在");
         }
         if (!passwordEncoder.matches(dto.getOldPassword(), employee.getPassword())) {
-            throw new BusinessException("原密码不正确");
+            throw new BusinessException(ResultCode.PASSWORD_ERROR);
         }
         if (dto.getNewPassword().length() < 6) {
-            throw new BusinessException("新密码至少 6 位");
+            throw new BusinessException(ResultCode.PARAM_ERROR, "新密码至少 6 位");
         }
 
         Employee update = new Employee();

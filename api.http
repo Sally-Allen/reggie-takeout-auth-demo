@@ -45,7 +45,7 @@ Content-Type: application/json
 
 
 ### 2. 管理端登录 —— 密码错误
-# 期望：code=0，msg=账号或密码错误
+# 期望：code=4001，msg=账号或密码错误
 # 练习 2：这次会给 admin 记一次失败，第 1 条成功登录时会清零
 POST {{host}}/admin/login
 Content-Type: application/json
@@ -57,7 +57,7 @@ Content-Type: application/json
 
 
 ### 3. 管理端登录 —— 账号不存在
-# 期望：code=0，msg 同样是「账号或密码错误」
+# 期望：code=4001，msg 同样是「账号或密码错误」
 # ★ 对比第 2 条：两条错误信息一模一样，这就是防「账号枚举」
 # 练习 2 连这个不存在的账号也计数，避免锁定提示泄露账号是否存在
 POST {{host}}/admin/login
@@ -70,7 +70,7 @@ Content-Type: application/json
 
 
 ### 4. 管理端登录 —— 账号被停用
-# 期望：code=0，msg=该账号已被禁用，请联系管理员
+# 期望：code=4002，msg=该账号已被禁用，请联系管理员
 # 说明：密码是对的，但 status=0，卡在第三道关卡（停用不计入失败次数）
 POST {{host}}/admin/login
 Content-Type: application/json
@@ -82,7 +82,7 @@ Content-Type: application/json
 
 
 ### 5. 查当前登录人 —— 带令牌
-# 期望：code=1，返回 admin 的信息
+# 期望：code=200，返回 admin 的信息
 GET {{host}}/admin/info
 token: {{adminToken}}
 
@@ -101,7 +101,7 @@ token: {{userToken}}
 
 
 ### 8. 新增管理端账号（管理端的「注册」）
-# 期望：code=1，账号创建成功
+# 期望：code=200，账号创建成功
 POST {{host}}/admin/employee
 Content-Type: application/json
 token: {{adminToken}}
@@ -116,7 +116,7 @@ token: {{adminToken}}
 
 
 ### 9. 再新增一次同名账号
-# 期望：code=0，msg=账号已存在，请更换
+# 期望：code=4003，msg=账号已存在，请更换
 # ★ 这次是应用层 countByUsername 拦住的
 POST {{host}}/admin/employee
 Content-Type: application/json
@@ -131,7 +131,7 @@ token: {{adminToken}}
 
 
 ### 10. 修改密码 —— 原密码错误
-# 期望：code=0，msg=原密码不正确
+# 期望：code=4004，msg=原密码不正确
 PUT {{host}}/admin/password
 Content-Type: application/json
 token: {{adminToken}}
@@ -143,13 +143,13 @@ token: {{adminToken}}
 
 
 ### 11. 用户端发验证码（练习 1）
-# 期望：code=1，data 为 null —— 响应里再也拿不到验证码
+# 期望：code=200，data 为 null —— 响应里再也拿不到验证码
 # 验证码由 SecureRandom 生成，只打印到服务端控制台，服务端存 5 分钟
 POST {{host}}/user/sendCode?phone=13800001111
 
 
 ### 11b. 教学辅助：取回刚才那条随机码（仅本机演示，生产必须删除）
-# 期望：code=1，data.code 是 6 位随机数字
+# 期望：code=200，data.code 是 6 位随机数字
 # 下面这段脚本由 IDEA HTTP Client 执行，把结果存进 {{smsCode}}
 # 若脚本没生效 / 用的是纯严格模式，就手动把顶部 @smsCode 改成控制台打印的码
 GET {{host}}/demo/sms-code?phone=13800001111
@@ -159,12 +159,12 @@ GET {{host}}/demo/sms-code?phone=13800001111
 
 
 ### 12. 用户端发验证码 —— 手机号格式错误
-# 期望：code=0，msg=手机号格式不正确
+# 期望：code=400，msg=手机号格式不正确
 POST {{host}}/user/sendCode?phone=12345
 
 
 ### 13. 用户端登录 —— 第一次（自动注册）
-# 期望：code=1，msg=欢迎新用户，已自动注册，isNewUser=true
+# 期望：code=200，msg=欢迎新用户，已自动注册，isNewUser=true
 # ★ 验证码来自第 11b 条的 {{smsCode}}，不再是写死的 123456
 POST {{host}}/user/login
 Content-Type: application/json
@@ -176,7 +176,7 @@ Content-Type: application/json
 
 
 ### 14. 用户端登录 —— 第二次（同一个手机号）
-# 期望：code=1，msg=登录成功，isNewUser=false
+# 期望：code=200，msg=登录成功，isNewUser=false
 # ★ 对比第 13 条：同一个接口，第一次是注册，第二次是登录
 # 教学包为配合这两条连续登录，验证码在 5 分钟内可复用（真实项目应用后即焚）
 POST {{host}}/user/login
@@ -189,7 +189,7 @@ Content-Type: application/json
 
 
 ### 15. 用户端登录 —— 验证码错误
-# 期望：code=0，msg=验证码不正确
+# 期望：code=4005，msg=验证码不正确
 POST {{host}}/user/login
 Content-Type: application/json
 
@@ -200,7 +200,7 @@ Content-Type: application/json
 
 
 ### 16. 查当前用户 —— 带用户令牌
-# 期望：code=1，返回手机号和昵称
+# 期望：code=200，返回手机号和昵称
 GET {{host}}/user/info
 token: {{userToken}}
 
@@ -217,8 +217,8 @@ token: {{adminToken}}
 
 ### 18. 同一账号连错 5 次 → 锁定（把这一条连点 5 次）
 # 用专门的测试账号 locktest，别用 admin，免得把用例 1 锁住。
-# 第 1~4 次：code=0「账号或密码错误」
-# 第 5 次：  code=0「尝试次数过多，请 5 分钟后再试」
+# 第 1~4 次：code=4001「账号或密码错误」
+# 第 5 次：  code=4006「尝试次数过多，请 5 分钟后再试」
 # 之后连正确密码也会被最前面的 ⓪ 关卡拦住，
 # 直到 5 分钟窗口过去自动解锁，或重启服务清空内存计数。
 POST {{host}}/admin/login
@@ -231,7 +231,7 @@ Content-Type: application/json
 
 
 ### 19. 练习 2 对照：成功登录会清零失败次数
-# 期望：code=1「登录成功」
+# 期望：code=200「登录成功」
 # 看 EmployeeService.login() 里的 attempts.remove(username)
 POST {{host}}/admin/login
 Content-Type: application/json
