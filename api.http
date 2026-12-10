@@ -4,13 +4,13 @@
 #  用法：
 #    1. 先启动 AuthApplication（端口 8090）
 #    2. 按顺序点每条请求左边的 ▶
-#    3. 第 1 条返回的 token，复制粘贴到下面的 @adminToken
+#    3. 第 1 条返回的 token，复制粘贴到下面 adminToken 那行变量定义
 #    4. 再点第 2 条，观察「带令牌」和「不带令牌」的区别
 #
 #  ★ 练习 1 之后验证码变成真随机 6 位，/user/sendCode 的响应里不再有它：
 #    先点第 11 条发码 → 再点第 11b 条自动把码存起来（IDEA 会跑那段脚本）。
-#    第 13、14 条用 {{smsCode}} 引用这个变量。
-#    不用 IDEA 的话：去服务端控制台看打印的 6 位验证码，手动改顶部 @smsCode。
+#    第 13、14 条用双花括号语法引用这个变量。
+#    不用 IDEA 的话：去服务端控制台看打印的 6 位验证码，手动改顶部的 smsCode 变量值。
 #    把 teaching-helper 设为 false 后，第 11b 条会返回「教学辅助接口未启用」，
 #    那就只能走「看控制台 + 手动填」这条纯严格路径（这正是练习 1 的本意）。
 #
@@ -150,8 +150,8 @@ POST {{host}}/user/sendCode?phone=13800001111
 
 ### 11b. 教学辅助：取回刚才那条随机码（仅本机演示，生产必须删除）
 # 期望：code=200，data.code 是 6 位随机数字
-# 下面这段脚本由 IDEA HTTP Client 执行，把结果存进 {{smsCode}}
-# 若脚本没生效 / 用的是纯严格模式，就手动把顶部 @smsCode 改成控制台打印的码
+# 下面这段脚本由 IDEA HTTP Client 执行，把结果存进 smsCode 变量
+# 若脚本没生效 / 用的是纯严格模式，就手动把顶部的 smsCode 变量改成控制台打印的码
 GET {{host}}/demo/sms-code?phone=13800001111
 > {%
     client.global.set("smsCode", response.body.data.code);
@@ -165,7 +165,7 @@ POST {{host}}/user/sendCode?phone=12345
 
 ### 13. 用户端登录 —— 第一次（自动注册）
 # 期望：code=200，msg=欢迎新用户，已自动注册，isNewUser=true
-# ★ 验证码来自第 11b 条的 {{smsCode}}，不再是写死的 123456
+# ★ 验证码来自第 11b 条设置的 smsCode 变量，不再是写死的 123456
 POST {{host}}/user/login
 Content-Type: application/json
 
