@@ -32,6 +32,10 @@
 
 
 ### 1. 管理端登录 —— 账号密码正确
+# 期望：code=200「登录成功」，把 data 里的 token 填到顶部 adminToken 变量
+# 不用 IDEA 也可以用 curl（curl 示例要放在请求行之前；
+# 放在 JSON 请求体后面会被 HTTP Client 当成 body 的一部分，从而报 JSON 语法错）：
+# curl -X POST http://localhost:8090/admin/login -H "Content-Type: application/json" -d "{\"username\":\"admin\",\"password\":\"123456\"}"
 POST {{host}}/admin/login
 Content-Type: application/json
 
@@ -39,9 +43,6 @@ Content-Type: application/json
   "username": "admin",
   "password": "123456"
 }
-
-# curl:
-# curl -X POST http://localhost:8090/admin/login -H "Content-Type: application/json" -d "{\"username\":\"admin\",\"password\":\"123456\"}"
 
 
 ### 2. 管理端登录 —— 密码错误
