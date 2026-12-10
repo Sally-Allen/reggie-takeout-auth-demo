@@ -199,6 +199,17 @@
         </div>
 
         <div class="card">
+          <h3 class="card-title">按编号查账号（TASK 02）</h3>
+          <p class="hint"><code>GET /admin/employee/{id}</code>：路径里的编号由 <code>@PathVariable</code> 绑定到方法参数，SQL 是 <code>where id = #{id}</code>。查不到返回 <code>code=200 + data=null</code>，不是 500；不带令牌被拦截器挡成 401。</p>
+          <div class="row wrap">
+            <label class="field"><span>账号 id</span><input id="qId" type="number" min="1" value="4" autocomplete="off"></label>
+            <button class="btn btn-primary" id="btnQueryById">查询</button>
+            <button class="btn btn-ghost btn-sm" id="btnQueryByIdNoToken">不带令牌</button>
+          </div>
+          <div class="inline-result" id="employeeByIdResult"></div>
+        </div>
+
+        <div class="card">
           <h3 class="card-title">修改密码</h3>
           <p class="hint">必须先验原密码 —— 否则令牌被盗后，攻击者可以直接改密占号。新密码至少 6 位。</p>
           <label class="field"><span>原密码</span><input id="pOld" type="text" value="123456" autocomplete="off"></label>
@@ -245,6 +256,7 @@
             <tr><td><span class="method post">POST</span></td><td>/admin/logout</td><td>管理端</td><td>AdminAuthController.logout</td><td>JWT 无状态，服务端不存会话</td></tr>
             <tr><td><span class="method put">PUT</span></td><td>/admin/password</td><td>管理端</td><td>EmployeeService.changePassword</td><td>必须验原密码，BCrypt 重新加密</td></tr>
             <tr><td><span class="method post">POST</span></td><td>/admin/employee</td><td>管理端</td><td>EmployeeController → EmployeeService.save</td><td>查重 + BCrypt + 唯一索引兜底</td></tr>
+            <tr><td><span class="method get">GET</span></td><td>/admin/employee/{id}</td><td>管理端</td><td>EmployeeController.getById → EmployeeMapper.xml ← TASK 02</td><td>@PathVariable 绑定路径编号；查不到返回 code=200 + data=null（不是 500）；不带令牌返回 401</td></tr>
             <tr><td><span class="method post">POST</span></td><td>/user/sendCode</td><td>不需要</td><td>UserAuthService.sendCode ← 练习 1</td><td>正则校验手机号，SecureRandom 真随机 6 位，只打印控制台，响应不含验证码</td></tr>
             <tr><td><span class="method post">POST</span></td><td>/user/login</td><td>不需要</td><td>UserAuthService.login ← 练习 1</td><td>服务端比对验证码、登录注册合一、isNewUser、用户端令牌</td></tr>
             <tr><td><span class="method get">GET</span></td><td>/user/info</td><td>用户端</td><td>UserTokenInterceptor → UserAuthController</td><td>双密钥隔离，管理端令牌验不过</td></tr>

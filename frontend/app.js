@@ -49,6 +49,10 @@
       file: 'controller/EmployeeController.java → service/EmployeeService.java · save()',
       note: '管理端的「注册」：应用层查重 → BCrypt 加密明文密码 → 数据库唯一索引兜底并发插入。必须由已登录管理员操作。'
     },
+    'GET /admin/employee/{id}': {
+      file: 'controller/EmployeeController.java · getById() → mapper/EmployeeMapper.xml',
+      note: 'TASK 02 补的接口。@GetMapping("/employee/{id}") + @PathVariable 把路径里的编号绑到参数上，SQL 是 select * from employee where id = #{id}。Service 返回前抹掉密码哈希；查不到时返回 code=200 + data=null（而不是 500），不带令牌则被拦截器挡成 401。'
+    },
     'POST /user/sendCode': {
       file: 'service/UserAuthService.java · sendCode()  ← 练习 1',
       note: '用正则校验手机号后，SecureRandom 生成 6 位真随机码，存进服务端 ConcurrentHashMap（5 分钟过期），只打印到控制台。方法返回 void，响应里不再含验证码 —— 从类型上堵死泄露。'
@@ -67,8 +71,11 @@
     }
   };
 
-  const describe = (method, path) => API_MAP[method + ' ' + path.split('?')[0]] || {
-    file: '—', note: '这个接口没有额外的源码说明。'
+  const describe = (method, path) => {
+    const key = method + ' ' + path.split('?')[0];
+    // 带路径参数的接口：把 /admin/employee/3 归一到 {id} 模板再查表
+    if (/^GET \/admin\/employee\/\d+$/.test(key)) return API_MAP['GET /admin/employee/{id}'];
+    return API_MAP[key] || { file: '—', note: '这个接口没有额外的源码说明。' };
   };
 
   /* ---------- 小工具 ---------- */
@@ -673,6 +680,19 @@
       const r = await call({ label: '新增员工账号', method: 'POST', path: '/admin/employee', body, token: t || null });
       showInline('employeeResult', r, pwd ? '' : '密码留空 → 后端用默认 123456：');
     });
+    $('#btnQueryById').addEventListener('click', async () => {
+      const id = ($('#qId').value || '').trim();
+      if (!/^\d+$/.test(id)) { toast('请输入数字编号', 'error'); return; }
+      await ensureAdminToken();
+      const r = await call({ label: '按编号查账号-带令牌', method: 'GET', path: '/admin/employee/' + id, token: 'admin' });
+      showInline('employeeByIdResult', r);
+    });
+    $('#btnQueryByIdNoToken').addEventListener('click', async () => {
+      const id = ($('#qId').value || '').trim();
+      if (!/^\d+$/.test(id)) { toast('请输入数字编号', 'error'); return; }
+      const r = await call({ label: '按编号查账号-不带令牌', method: 'GET', path: '/admin/employee/' + id, token: null });
+      showInline('employeeByIdResult', r, '去掉 token 请求头后：');
+    });
     $('#btnPwdWrongDemo').addEventListener('click', () => {
       $('#pOld').value = 'wrong'; $('#pNew').value = '654321';
       $('#btnChangePwd').click();
@@ -691,6 +711,7 @@
     /* --- 回车快捷提交 --- */
     ['uPhone', 'uCode'].forEach((id) => $('#' + id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnUserLogin').click(); }));
     ['aUsername', 'aPassword'].forEach((id) => $('#' + id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnAdminLogin').click(); }));
+    ['qId'].forEach((id) => $('#' + id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnQueryById').click(); }));
 
     /* --- 实验室 --- */
     $('#btnRunAll').addEventListener('click', runLab);

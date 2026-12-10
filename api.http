@@ -240,3 +240,26 @@ Content-Type: application/json
   "username": "admin",
   "password": "123456"
 }
+
+
+####################################################################
+#  TASK 02：按编号查账号
+####################################################################
+
+### 20. 按编号查已存在的账号
+# 期望：code=200，data 里是该账号信息，password 被 Service 抹成 null
+# 说明：题目截图里 id=3 是 wangwu；本机库因前面练习建过停用账号，
+#       id=3 是 disabled、wangwu 在 id=4。想看到 wangwu 就把下面的 3 改成 4。
+GET {{host}}/admin/employee/3
+token: {{adminToken}}
+
+
+### 21. 查不存在的编号
+# 期望：code=200，data=null —— 「没找到」不是「服务器出错」，不能返回 500
+GET {{host}}/admin/employee/999
+token: {{adminToken}}
+
+
+### 22. 不带令牌访问
+# 期望：code=401（这个路径不在 excludePathPatterns 白名单里）
+GET {{host}}/admin/employee/3
