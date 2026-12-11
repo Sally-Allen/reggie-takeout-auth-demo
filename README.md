@@ -408,3 +408,13 @@ copy src\main\resources\application-local.yml.example src\main\resources\applica
 > 认证的本质，是一次可信的委托：你证明一次身份，服务器给你一张带签名的凭证；之后它不必记住你，却始终能认出你。
 
 如果只能记住一件事，请记住：**密码用 BCrypt 加盐哈希、令牌用密钥签名、每次请求都由拦截器验签，这三件事构成了登录的全部骨架。**
+
+---
+
+## 九、离线接口响应速查（无需 IDEA 许可证）
+
+[docs/接口响应速查.html](docs/接口响应速查.html) 是一份静态快照，收录了 20 条由本机后端真实返回的响应，包含统一响应码表、每条接口的请求体与响应 JSON，以及与课堂截图对应的 `GET /admin/employee/2` 高亮卡片。
+
+- 直接双击 HTML 即可离线查看，支持搜索、按成功/失败筛选；不需要启动后端，也不需要 IDEA 或 HTTP Client 许可证。
+- 文件内所有 JWT 与令牌字段均已脱敏，可安全放进公开仓库。
+- 要看实时数据，仍以 `run.bat` + 浏览器演示台、或 `api.http` + VS Code REST Client 为准；本文件只是采集时刻的快照。

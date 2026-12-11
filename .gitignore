@@ -23,3 +23,6 @@ src/main/resources/application-local.yml
 # OS
 .DS_Store
 Thumbs.db
+
+# Local helper script（本机一键推送脚本，不入库）
+push.bat

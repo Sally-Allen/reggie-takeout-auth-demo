@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瑞吉外卖 · 接口响应速查（离线版）</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FBF6EF;color:#3A322A;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 22px 60px}
+header h1{font-size:22px;font-weight:600;margin:0 0 6px}
+header p{margin:0;color:#8A7B6B;font-size:13px}
+.tag{display:inline-block;background:#E2894B;color:#fff;border-radius:20px;padding:2px 12px;font-size:12px;margin-bottom:12px}
+.hero{background:#fff;border:1px solid #E8DED0;border-left:4px solid #E2894B;border-radius:12px;padding:20px;margin:22px 0}
+.hero h2{font-size:15px;margin:0 0 4px;font-weight:600}
+.hero .sub{font-size:12px;color:#8A7B6B;margin:0 0 14px}
+.hero .grid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
+@media(max-width:760px){.hero .grid{grid-template-columns:1fr}}
+pre{margin:6px 0 0;background:#F7F4EF;border:1px solid #EDE4D8;border-radius:8px;padding:12px;font:12px/1.6 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-all;color:#2E2A24;max-height:340px;overflow:auto}
+.blk-label{font-size:11px;letter-spacing:.5px;color:#9A8B79;text-transform:uppercase}
+.req-line{font:12px/1.6 Consolas,monospace;color:#6B5B4A;margin-top:8px;white-space:pre-wrap}
+.codes{background:#fff;border:1px solid #E8DED0;border-radius:12px;padding:16px 20px;margin-bottom:22px}
+.codes h2{font-size:14px;margin:0 0 10px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #F0E8DE}
+th{color:#8A7B6B;font-weight:500}
+td:first-child{font-family:Consolas,monospace;color:#C0642E;width:80px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+#q{flex:1;min-width:200px;padding:9px 12px;border:1px solid #E0D5C7;border-radius:8px;background:#fff;font-size:13px;outline:none}
+#q:focus{border-color:#E2894B}
+button{padding:8px 14px;border:1px solid #E0D5C7;background:#fff;border-radius:8px;cursor:pointer;font-size:12px;color:#5A4C3E}
+button.on{background:#E2894B;color:#fff;border-color:#E2894B}
+.count{font-size:12px;color:#8A7B6B;margin-left:auto}
+.card{background:#fff;border:1px solid #E8DED0;border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.card-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num{font:12px Consolas,monospace;background:#F2E9DC;color:#8A6A45;border-radius:6px;padding:2px 8px}
+.card h3{font-size:14px;font-weight:600;margin:0;flex:1}
+.cbadge{font:12px Consolas,monospace;border-radius:20px;padding:2px 10px}
+.ok{background:#E4F2E6;color:#2E7D43}
+.warn{background:#FBEEDD;color:#A9691B}
+.err{background:#FBE3E3;color:#A33B3B}
+.req{margin-top:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.m{font:11px Consolas,monospace;border-radius:5px;padding:2px 7px;color:#fff}
+.get{background:#6E8CA8}.post{background:#E2894B}.put{background:#8C7BB0}
+.req code{font:12px Consolas,monospace;color:#4A4036}
+.ms{margin-left:auto;font-size:11px;color:#A99A88}
+.expect{font-size:12px;color:#8A7B6B;margin:8px 0 0}
+.blk{margin-top:10px}
+.blk.two{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+@media(max-width:760px){.blk.two{grid-template-columns:1fr}}
+footer{margin-top:30px;background:#fff;border:1px solid #E8DED0;border-radius:12px;padding:18px 20px}
+footer h2{font-size:14px;margin:0 0 12px;font-weight:600}
+footer ol{margin:0;padding-left:20px;font-size:13px}
+footer li{margin-bottom:9px}
+footer code{background:#F5EFE6;padding:1px 5px;border-radius:4px;font:12px Consolas,monospace}
+.note{font-size:12px;color:#8A7B6B;margin-top:14px;border-top:1px solid #F0E8DE;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="tag">离线快照 · 不需要 IDEA 许可证</span>
+<header>
+<h1>瑞吉外卖 · 接口响应速查</h1>
+<p>采集时间 2026-12-11 21:33:05 ｜ 数据来源 http://localhost:8090 ｜ 共 20 条真实响应，全部由本机后端实际返回</p>
+</header>
+
+<section class="hero">
+<h2>★ 与课堂照片对应的那条：GET /admin/employee/2</h2>
+<p class="sub">照片里 code=1 是改造前的旧码表；你现在工程是 code=200，其余字段逐项一致。</p>
+<div class="grid">
+<div><div class="blk-label">请求</div><div class="req-line" id="heroReq"></div>
+<div class="blk-label" style="margin-top:14px">来源文件</div>
+<div class="req-line">api.http 第 250 行
+EmployeeController.java:69
+EmployeeMapper.xml → getById
+sql/auth.sql 第 58 行</div></div>
+<div><div class="blk-label">真实响应</div><pre id="heroResp"></pre></div>
+</div>
+</section>
+
+<section class="codes">
+<h2>统一响应码（common/ResultCode.java）</h2>
+<table><tr><th>code</th><th>含义</th><th>典型场景</th></tr>
+<tr><td>200</td><td>成功</td><td>登录、查询、按编号查账号</td></tr>
+<tr><td>400</td><td>参数错误</td><td>空用户名、手机号格式错、编号非数字</td></tr>
+<tr><td>401</td><td>未登录 / 令牌失效</td><td>不带 token、拿错端令牌冒充</td></tr>
+<tr><td>4001</td><td>账号或密码错误</td><td>密码错、账号不存在（文案相同，防枚举）</td></tr>
+<tr><td>4002</td><td>账号被停用</td><td>密码对但 status=0</td></tr>
+<tr><td>4003</td><td>账号已存在</td><td>新增员工时用户名重复</td></tr>
+<tr><td>4004</td><td>原密码不正确</td><td>改密码时原密码填错</td></tr>
+<tr><td>4005</td><td>验证码不正确</td><td>未获取、已过期、填错</td></tr>
+<tr><td>4006</td><td>尝试次数过多</td><td>5 分钟内连错 5 次临时锁定</td></tr>
+<tr><td>500</td><td>服务端异常</td><td>兜底，日志留完整堆栈</td></tr></table>
+<p class="note">HTTP 状态码始终是 200，真正结果在响应体的 code 里。第 18 条锁定验证与第 13/14 条用户注册会写库，本次未采集；需要时用演示台实时跑。</p>
+</section>
+
+<div class="toolbar">
+<input id="q" placeholder="搜索编号、标题、路径或 code…">
+<button class="on" data-f="all">全部</button>
+<button data-f="ok">只看成功</button>
+<button data-f="bad">只看失败</button>
+<span class="count" id="count"></span>
+</div>
+<main id="list"></main>
+
+<footer>
+<h2>不用 IDEA，怎么看到这些信息</h2>
+<ol>
+<li><strong>浏览器演示台（最贴近照片）</strong>：双击工程里的 <code>run.bat</code> 启动后端，浏览器打开 <code>http://localhost:8090/</code>。右侧「代码观察窗」会实时显示每次请求与响应 JSON；管理端还有「按编号查账号」卡片，输入 2 就能看到上面那条 manager 数据。也可以直接双击 <code>frontend/index.html</code>（file://）使用——后端已允许 Origin: null。</li>
+<li><strong>命令行 curl</strong>：先登录拿 token，再查账号。示例见下方 note，复制进终端即可，不需要任何插件。</li>
+<li><strong>VS Code + REST Client 插件（免费）</strong>：本机已装 VS Code，装一个 REST Client 扩展，打开 <code>api.http</code>，把顶部 <code>@adminToken</code> 换成登录返回的 token，点请求上方的 <code>Send Request</code> 就能看到响应。</li>
+<li><strong>根治办法</strong>：JetBrains 对学生提供免费教育许可证（含 Ultimate），或直接换免费的 Community 版，两者都能用 HTTP Client；申请入口在 <code>Help → Register</code>。</li>
+</ol>
+<p class="note">curl 示例（在终端里执行）：<br>
+<code>curl -X POST http://localhost:8090/admin/login -H "Content-Type: application/json" -d "{\"username\":\"admin\",\"password\":\"123456\"}"</code><br>
+<code>curl http://localhost:8090/admin/employee/2 -H "token: 上一步返回的token"</code><br>
+源码落点：<code>api.http</code>、<code>common/Result.java</code>、<code>common/ResultCode.java</code>、<code>entity/Employee.java</code>、<code>controller/EmployeeController.java</code>、<code>sql/auth.sql</code>。本文件是静态快照，可离线双击查看，不含任何有效令牌。</p>
+</footer>
+</div>
+<script>
+const DATA = {"generated": "2026-12-11 21:33:05", "base": "http://localhost:8090", "cases": [{"id": "1", "title": "管理端登录 —— 账号密码正确", "method": "POST", "path": "/admin/login", "expect": "code=200「登录成功」，返回管理端令牌", "body": {"username": "admin", "password": "123456"}, "status": 200, "code": 200, "ms": 1051, "resp": {"code": 200, "msg": "登录成功", "data": {"token": "eyJhbGciOiJIUzI1…（本地报告已脱敏）", "id": 1, "username": "admin", "name": "超级管理员", "role": "ADMIN"}}, "headers": {}}, {"id": "2", "title": "管理端登录 —— 密码错误", "method": "POST", "path": "/admin/login", "expect": "code=4001「账号或密码错误」", "body": {"username": "admin", "password": "wrong"}, "status": 200, "code": 4001, "ms": 97, "resp": {"code": 4001, "msg": "账号或密码错误", "data": null}, "headers": {}}, {"id": "3", "title": "管理端登录 —— 账号不存在", "method": "POST", "path": "/admin/login", "expect": "code=4001，文案与第 2 条一致（防枚举）", "body": {"username": "notexist", "password": "123456"}, "status": 200, "code": 4001, "ms": 18, "resp": {"code": 4001, "msg": "账号或密码错误", "data": null}, "headers": {}}, {"id": "4", "title": "管理端登录 —— 账号被停用", "method": "POST", "path": "/admin/login", "expect": "code=4002「该账号已被禁用，请联系管理员」", "body": {"username": "disabled", "password": "123456"}, "status": 200, "code": 4002, "ms": 95, "resp": {"code": 4002, "msg": "该账号已被禁用，请联系管理员", "data": null}, "headers": {}}, {"id": "5", "title": "查当前登录人 —— 带令牌", "method": "GET", "path": "/admin/info", "expect": "code=200，返回 admin 信息", "body": null, "status": 200, "code": 200, "ms": 66, "resp": {"code": 200, "msg": "操作成功", "data": {"role": "ADMIN", "phone": "13800000000", "name": "超级管理员", "id": 1, "username": "admin"}}, "headers": {"token": "<脱敏>"}}, {"id": "6", "title": "查当前登录人 —— 不带令牌", "method": "GET", "path": "/admin/info", "expect": "code=401", "body": null, "status": 200, "code": 401, "ms": 22, "resp": {"code": 401, "msg": "登录已失效，请重新登录", "data": null}, "headers": {}}, {"id": "7", "title": "用无效令牌冒充管理端", "method": "GET", "path": "/admin/info", "expect": "code=401（双密钥隔离）", "body": null, "status": 200, "code": 401, "ms": 17, "resp": {"code": 401, "msg": "登录已失效，请重新登录", "data": null}, "headers": {"token": "<脱敏>"}}, {"id": "9", "title": "重复新增已存在的账号", "method": "POST", "path": "/admin/employee", "expect": "code=4003「该账号已存在，请直接登录」", "body": {"username": "admin", "name": "重复", "password": "123456"}, "status": 200, "code": 4003, "ms": 63, "resp": {"code": 4003, "msg": "账号已存在，请更换", "data": null}, "headers": {"token": "<脱敏>"}}, {"id": "10", "title": "修改密码 —— 原密码错误", "method": "PUT", "path": "/admin/password", "expect": "code=4004「原密码不正确」", "body": {"oldPassword": "wrong", "newPassword": "654321"}, "status": 200, "code": 4004, "ms": 98, "resp": {"code": 4004, "msg": "原密码不正确", "data": null}, "headers": {"token": "<脱敏>"}}, {"id": "11", "title": "用户端发验证码", "method": "POST", "path": "/user/sendCode?phone=13800001111", "expect": "code=200，data=null（响应里不含验证码）", "body": null, "status": 200, "code": 200, "ms": 24, "resp": {"code": 200, "msg": "验证码已发送，请查收短信（教学演示：见服务端控制台）", "data": null}, "headers": {}}, {"id": "11b", "title": "教学辅助：取回随机码", "method": "GET", "path": "/demo/sms-code?phone=13800001111", "expect": "code=200，data.code 为 6 位随机数字", "body": null, "status": 200, "code": 200, "ms": 30, "resp": {"code": 200, "msg": "操作成功", "data": {"code": "827413"}}, "headers": {}}, {"id": "12", "title": "用户端发验证码 —— 手机号格式错误", "method": "POST", "path": "/user/sendCode?phone=12345", "expect": "code=400「手机号格式不正确」", "body": null, "status": 200, "code": 400, "ms": 30, "resp": {"code": 400, "msg": "手机号格式不正确", "data": null}, "headers": {}}, {"id": "15", "title": "用户端登录 —— 验证码错误", "method": "POST", "path": "/user/login", "expect": "code=4005「验证码不正确」", "body": {"phone": "13800001111", "code": "000000"}, "status": 200, "code": 4005, "ms": 14, "resp": {"code": 4005, "msg": "验证码不正确", "data": null}, "headers": {}}, {"id": "17", "title": "用管理端令牌冒充用户端", "method": "GET", "path": "/user/info", "expect": "code=401", "body": null, "status": 200, "code": 401, "ms": 17, "resp": {"code": 401, "msg": "登录已失效，请重新登录", "data": null}, "headers": {"token": "<脱敏>"}}, {"id": "20", "title": "★ 按编号查已存在的账号（id=2）", "method": "GET", "path": "/admin/employee/2", "expect": "code=200，data 为 manager，password=null", "body": null, "status": 200, "code": 200, "ms": 13, "resp": {"code": 200, "msg": "操作成功", "data": {"id": 2, "username": "manager", "password": null, "name": "门店店长", "phone": "13800000001", "role": "EMPLOYEE", "status": 1, "createTime": "2026-12-01 09:46:16", "updateTime": "2026-12-01 09:46:16"}}, "headers": {"token": "<脱敏>"}}, {"id": "20b", "title": "按编号查已存在的账号（id=4）", "method": "GET", "path": "/admin/employee/4", "expect": "code=200，data 为 wangwu", "body": null, "status": 200, "code": 200, "ms": 20, "resp": {"code": 200, "msg": "操作成功", "data": {"id": 4, "username": "wangwu", "password": null, "name": "王五", "phone": "13800000002", "role": "EMPLOYEE", "status": 1, "createTime": "2026-12-01 09:50:32", "updateTime": "2026-12-01 09:50:32"}}, "headers": {"token": "<脱敏>"}}, {"id": "21", "title": "查不存在的编号", "method": "GET", "path": "/admin/employee/999", "expect": "code=200，data=null（不是 500）", "body": null, "status": 200, "code": 200, "ms": 32, "resp": {"code": 200, "msg": "操作成功", "data": null}, "headers": {"token": "<脱敏>"}}, {"id": "22", "title": "按编号查账号 —— 不带令牌", "method": "GET", "path": "/admin/employee/2", "expect": "code=401", "body": null, "status": 200, "code": 401, "ms": 3, "resp": {"code": 401, "msg": "登录已失效，请重新登录", "data": null}, "headers": {}}, {"id": "23", "title": "编号非数字", "method": "GET", "path": "/admin/employee/abc", "expect": "code=400，参数类型转换失败", "body": null, "status": 200, "code": 400, "ms": 7, "resp": {"code": 400, "msg": "请求参数不合法，请检查后重试", "data": null}, "headers": {"token": "<脱敏>"}}, {"id": "19", "title": "成功登录清零失败次数", "method": "POST", "path": "/admin/login", "expect": "code=200「登录成功」", "body": {"username": "admin", "password": "123456"}, "status": 200, "code": 200, "ms": 72, "resp": {"code": 200, "msg": "登录成功", "data": {"token": "eyJ…（本地报告已脱敏）", "id": 1, "username": "admin", "name": "超级管理员", "role": "ADMIN"}}, "headers": {}}]};
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge = (code) => {
+  const cls = code === 200 ? 'ok' : (code >= 500 ? 'err' : 'warn');
+  return '<span class="cbadge ' + cls + '">code=' + code + '</span>';
+};
+let filter = 'all';
+const list = document.getElementById('list');
+const q = document.getElementById('q');
+const count = document.getElementById('count');
+function render() {
+  const kw = q.value.trim().toLowerCase();
+  const items = DATA.cases.filter(c => {
+    if (filter === 'ok' && c.code !== 200) return false;
+    if (filter === 'bad' && c.code === 200) return false;
+    if (!kw) return true;
+    return (c.id + ' ' + c.title + ' ' + c.path + ' ' + c.code).toLowerCase().includes(kw);
+  });
+  count.textContent = '显示 ' + items.length + ' / ' + DATA.cases.length + ' 条';
+  list.innerHTML = items.map(c => {
+    const body = c.body ? '<div class="blk"><div class="blk-label">请求体</div><pre>' + esc(JSON.stringify(c.body, null, 2)) + '</pre></div>' : '';
+    return '<article class="card">' +
+      '<div class="card-hd"><span class="num">' + esc(c.id) + '</span><h3>' + esc(c.title) + '</h3>' + badge(c.code) + '</div>' +
+      '<div class="req"><span class="m ' + c.method.toLowerCase() + '">' + c.method + '</span><code>' + esc(c.path) + '</code>' +
+      '<span class="ms">HTTP ' + c.status + ' · ' + c.ms + 'ms</span></div>' +
+      '<p class="expect">期望：' + esc(c.expect) + '</p>' +
+      '<div class="blk two">' + body + '<div class="blk"><div class="blk-label">响应</div><pre>' + esc(JSON.stringify(c.resp, null, 2)) + '</pre></div></div>' +
+      '</article>';
+  }).join('');
+}
+document.querySelectorAll('.toolbar button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.toolbar button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); filter = b.dataset.f; render();
+}));
+q.addEventListener('input', render);
+const hero = DATA.cases.find(c => c.id === '20');
+if (hero) {
+  document.getElementById('heroReq').textContent = hero.method + ' ' + hero.path + '\ntoken: <登录返回的令牌>';
+  document.getElementById('heroResp').textContent = JSON.stringify(hero.resp, null, 2);
+}
+render();
+</script>
+</body>
+</html>
